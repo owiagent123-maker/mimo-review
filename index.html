@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="MiMo Review - AI-powered code review dashboard using Xiaomi MiMo API" />
+  <title>MiMo Review | AI Code Review Dashboard</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">M</div>
+        <div>
+          <h1>MiMo Review</h1>
+          <p>AI-powered code quality intelligence</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button id="historyToggle" class="chip" aria-label="Open review history">History <span id="historyCount">0</span></button>
+        <button id="settingsBtn" class="icon-btn" aria-label="Open settings">⚙</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="panel input-panel">
+        <div class="panel-head">
+          <div>
+            <span class="eyebrow">Source</span>
+            <h2>Code Input</h2>
+          </div>
+          <select id="languageSelect" aria-label="Programming language">
+            <option value="javascript">JavaScript</option>
+            <option value="python">Python</option>
+            <option value="typescript">TypeScript</option>
+            <option value="rust">Rust</option>
+            <option value="go">Go</option>
+            <option value="java">Java</option>
+            <option value="cpp">C++</option>
+            <option value="html">HTML</option>
+            <option value="css">CSS</option>
+          </select>
+        </div>
+
+        <div class="editor-wrap">
+          <div id="lineNumbers" class="line-numbers">1</div>
+          <textarea id="codeInput" spellcheck="false" placeholder="Paste code here or load the sample..."></textarea>
+          <pre class="highlight-preview" aria-hidden="true"><code id="highlightCode" class="language-javascript"></code></pre>
+        </div>
+
+        <div class="editor-actions">
+          <button id="reviewBtn" class="primary-btn"><span class="btn-text">Review Code</span><span class="spinner" hidden></span></button>
+          <button id="sampleBtn" class="secondary-btn">Load Sample</button>
+          <button id="clearBtn" class="ghost-btn">Clear</button>
+        </div>
+      </section>
+
+      <aside id="historyPanel" class="history-panel" aria-label="Review history">
+        <div class="panel-head compact">
+          <h2>Review History</h2>
+          <button id="closeHistory" class="icon-btn">×</button>
+        </div>
+        <div id="historyList" class="history-list"></div>
+      </aside>
+
+      <section class="panel results-panel">
+        <div class="panel-head">
+          <div>
+            <span class="eyebrow">Dashboard</span>
+            <h2>Review Results</h2>
+          </div>
+          <span id="statusPill" class="status-pill">Ready</span>
+        </div>
+
+        <div id="emptyState" class="empty-state">
+          <div class="orb"></div>
+          <h3>Paste code to unlock AI review insights</h3>
+          <p>MiMo analyzes bugs, security risks, performance, readability, maintainability, and best practices.</p>
+        </div>
+
+        <div id="loadingState" class="loading-grid" hidden>
+          <div class="skeleton big"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton wide"></div>
+        </div>
+
+        <div id="dashboard" class="dashboard" hidden>
+          <div class="score-card glass reveal">
+            <div class="score-ring" id="scoreRing"><span id="scoreValue">0</span></div>
+            <div><h3>Overall Score</h3><p id="scoreLabel">Awaiting review</p></div>
+          </div>
+
+          <div class="summary-cards reveal">
+            <div class="issue-stat critical"><span id="criticalCount">0</span><small>Critical</small></div>
+            <div class="issue-stat warning"><span id="warningCount">0</span><small>Warnings</small></div>
+            <div class="issue-stat info"><span id="infoCount">0</span><small>Info</small></div>
+          </div>
+
+          <div class="chart-card glass reveal">
+            <h3>Code Quality Metrics</h3>
+            <canvas id="metricsChart" height="220"></canvas>
+          </div>
+
+          <div class="ai-summary glass reveal">
+            <h3>AI Summary</h3>
+            <div id="summaryContent" class="markdown-body"></div>
+          </div>
+
+          <div class="issues-section reveal">
+            <h3>Issues Found</h3>
+            <div id="issuesList" class="issues-list"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="settingsModal" class="settings-modal">
+    <form method="dialog" class="modal-card">
+      <div class="modal-head"><h2>MiMo Settings</h2><button class="icon-btn" value="cancel">×</button></div>
+      <label>MiMo API Key<input id="apiKeyInput" type="password" autocomplete="off" placeholder="sk-..." /></label>
+      <label>Model<select id="modelSelect"><option value="mimo-v2.5-pro">mimo-v2.5-pro</option><option value="mimo-v2.5">mimo-v2.5</option></select></label>
+      <label>Review Depth<select id="depthSelect"><option value="quick">Quick</option><option value="standard" selected>Standard</option><option value="deep">Deep</option></select></label>
+      <p class="hint">Your key is stored locally in this browser and sent directly to Xiaomi MiMo's OpenAI-compatible API.</p>
+      <button id="saveSettings" class="primary-btn" value="default">Save Settings</button>
+    </form>
+  </dialog>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
